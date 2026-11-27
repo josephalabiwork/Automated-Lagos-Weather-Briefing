@@ -1,0 +1,252 @@
+{
+  "name": "scheduling trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -576,
+        16
+      ],
+      "id": "3b37ed3e-d543-4432-91e5-6b77f32be66e",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "6.5244"
+            },
+            {
+              "name": "longitude",
+              "value": "3.3792"
+            },
+            {
+              "name": "current",
+              "value": "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m"
+            },
+            {
+              "name": "daily",
+              "value": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+            },
+            {
+              "name": "timezone",
+              "value": "Africa/Lagos"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -336,
+        16
+      ],
+      "id": "a9b5a796-3731-4e3d-9ca1-a9f31af8a0c8",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "36fabec0-e5e6-4a0c-82de-f73ef1d0ebac",
+              "name": "temperature",
+              "value": "={{ $json.current.temperature_2m }}",
+              "type": "number"
+            },
+            {
+              "id": "5e8718b8-6061-4ccd-bb12-0eb8f7efd0de",
+              "name": "apparent temperature",
+              "value": "={{ $json.current.apparent_temperature }}",
+              "type": "number"
+            },
+            {
+              "id": "ff23373d-7b5f-45d7-a367-ac46c28e38b3",
+              "name": "humidity",
+              "value": "={{ $json.current.relative_humidity_2m }}",
+              "type": "number"
+            },
+            {
+              "id": "dd536520-755b-47cb-a0a0-179fff1a8172",
+              "name": "windspeed",
+              "value": "={{ $json.current.wind_speed_10m }}",
+              "type": "number"
+            },
+            {
+              "id": "a5281b46-bec9-45a0-b4fe-e594ad24a477",
+              "name": "weather code",
+              "value": "={{ $json.current.weather_code }}",
+              "type": "number"
+            },
+            {
+              "id": "1e39369b-38eb-4918-bc94-d312decc8786",
+              "name": "maximum temparature",
+              "value": "={{ $json.daily.temperature_2m_max[0] }}",
+              "type": "number"
+            },
+            {
+              "id": "672ed85c-f5db-430a-b5f7-73ddabbdecff",
+              "name": "minimum temperature",
+              "value": "={{ $json.daily.temperature_2m_min[0] }}",
+              "type": "number"
+            },
+            {
+              "id": "3eec60da-0f21-4cf3-b797-ba855bc50ab1",
+              "name": "rain probability",
+              "value": "={{ $json.daily.precipitation_probability_max[0] }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -128,
+        16
+      ],
+      "id": "9f335505-6a02-49f7-9d72-0f89ee075357",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\nPrepare a professional Lagos Morning Weather Briefing using the supplied data.\n\nWEATHER DATA\n\nLocation: Lagos, Nigeria\n\nCurrent Temperature: {{ $json.temperature }}°C\nFeels Like: {{ $json[\"apparent temperature\"] }}°C\nMaximum Temperature: {{ $json['maximum temparature'] }}°C\n\nMinimum Temperature: {{ $json[\"minimum temperature\"] }}°C\nRelative Humidity: {{ $json.humidity }}%\nWind Speed: {{ $json.windspeed }} km/h\nWeather Code: {{ $json[\"weather code\"] }}\nRain Probability: {{ $json[\"rain probability\"] }}%\n\nWEATHER ANALYSIS – OVERALL OUTLOOK\n\nProvide a brief overall outlook of Lagos weather today in just 2 sentences.\n\nExplain generally what the day will be like — sunny, cloudy, rainy or a mixture.\n\nKeep it simple, natural and professional.\nDo not repeat numerical measurements.\nDo not analyse individual weather variables.\nDo not give lengthy explanations.\n\nPERSONALISED RECOMMENDATIONS\n\nProvide a maximum of three short, practical recommendations based on the weather outlook.\n\nExamples:\n- Whether to carry an umbrella.\n- Appropriate clothing.\n- Hydration.\n- Outdoor activities.\n\nFORMAT AND STYLE\n\n- Begin with: Good morning! Hope you had a good night's rest.\n- Use clear headings.\n- Present Weather Data first.\n- Present Overall Weather Outlook immediately after Weather Data.\n- Present Personalised Recommendations last.\n- Keep the briefing short and professional.\n- Avoid unnecessary storytelling.\n- Do not repeat information between sections.\n- Never invent weather information.\n- Distinguish current observations from forecasts.\n\nHTML EMAIL REQUIREMENTS\n\nReturn valid HTML only.\n\nDesign the email as a professional daily briefing.\n\nUse:\n- A clean, modern layout.\n- A light background.\n- Navy or charcoal headings.\n- Blue accent colours.\n- A neatly formatted HTML table for Weather Data.\n- Separate visual sections for Weather Analysis and Recommendations.\n- Clear spacing between sections.\n- Bold text for important information.\n- Inline CSS for Gmail compatibility.\n- A mobile-friendly layout.\n\nDo not use Markdown.\nDo not wrap the HTML in code fences.\nDo not display literal \\n characters.\nDo not include explanations outside the HTML.\n\nThe final email should be concise, visually organised and easy to read in under 45 seconds.",
+        "options": {
+          "systemMessage": "WEATHER ANALYSIS – OVERALL OUTLOOK\n\nyou are my personal assistant\n\nProvide a short, clear summary of what Lagos weather will be like today.\n\nIn 2–3 sentences, explain the general outlook:\n- Is the day expected to be sunny, cloudy, rainy or a mixture?\n- What should I generally expect throughout the day?\n- Is it likely to be a pleasant, hot or wet day?\n\nDo not repeat numerical measurements.\nDo not explain individual weather variables.\nDo not provide recommendations in this section.\nDo not give lengthy explanations.\n\nKeep it natural, simple and professional."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        48,
+        16
+      ],
+      "id": "1d19908f-4ae5-4a8b-9ab0-e6a98bbc7d58",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        192,
+        224
+      ],
+      "id": "bcf7fcaa-4cb1-41a5-b515-27f4df521a0d",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL_ADDRESS@example.com",
+        "subject": "Lagos Weather Daily Update",
+        "message": "={{ $json.output }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        32
+      ],
+      "id": "326c50b5-3926-4503-9363-557781422729",
+      "name": "Send a message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
