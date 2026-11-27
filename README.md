@@ -1,6 +1,4 @@
 <img width="989" height="422" alt="image" src="https://github.com/user-attachments/assets/6685de5f-89a1-4f43-a6a5-4d8d56c50c90" />
-"C:\Users\USER\OneDrive\Pictures\Camera Roll\WhatsApp Image 2026-11-27 at 20.57.19.jpeg"
-
 
 # Automated Lagos Morning Weather Briefing
 
